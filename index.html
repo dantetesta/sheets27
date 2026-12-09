@@ -64,10 +64,11 @@
                 const hint = document.createElement('link');
                 hint.rel = 'preload';
                 hint.as = 'image';
-                hint.crossOrigin = 'anonymous';
+                const preview = typeof getHostedDrivePreview === 'function' && getHostedDrivePreview(PRELOADER_LOGO_URL);
+                if (!preview) hint.crossOrigin = 'anonymous';
                 hint.referrerPolicy = 'no-referrer';
                 hint.fetchPriority = 'high';
-                hint.href = PRELOADER_LOGO_URL;
+                hint.href = preview || PRELOADER_LOGO_URL;
                 document.head.appendChild(hint);
             }
             for (const url of [CONFIG_CSV_URL, CATEGORIES_CSV_URL, MENU_CSV_URL, HOURS_CSV_URL,
@@ -1422,7 +1423,7 @@ SOFTWARE. */
             <div class="menu-cover-tools">
                 <button class="menu-brand-mark" onclick="clearStorageAndReload()" aria-label="Atualizar cardápio" title="Atualizar cardápio">
                     <span id="header-monogram" aria-hidden="true">C</span>
-                    <img id="header-logo" alt="" style="display: none" onerror="this.style.display='none'">
+                    <img id="header-logo" alt="" style="display: none">
                 </button>
                 <div class="menu-cover-utilities">
                     <div id="gtranslate_wrapper"></div>
@@ -2443,18 +2444,22 @@ SOFTWARE. */
                 sloganElement.textContent = getSlogan();
             }
             
-            // Update logo
             if (logoElement) {
-                const logoUrl = getLogoUrl();
-                if (logoUrl) {
-                    const logoSrc = processImageUrl(logoUrl, 220);
-                    if (isPublicDriveImage(logoSrc)) logoElement.crossOrigin = 'anonymous';
-                    else logoElement.removeAttribute('crossorigin');
-                    logoElement.src = logoSrc;
-                    logoElement.style.display = 'block';
-                } else {
-                    logoElement.style.display = 'none';
-                }
+                const normal = getLogoUrl(), mobile = getLogoMobileUrl();
+                const raw = matchMedia('(max-width: 759px)').matches ? [mobile, normal] : [normal, mobile];
+                const sources = [...new Set(raw.filter(Boolean).map(url => processImageUrl(url, 220)))]
+                    .filter(src => src !== getPlaceholderImage());
+                let index = 0;
+                const next = () => {
+                    const src = sources[index++];
+                    if (!src) { logoElement.style.display = 'none'; return; }
+                    delete logoElement.dataset.triedThumbnail;
+                    logoElement.onerror = () => { if (!tryDriveThumbnail(logoElement, 220)) next(); };
+                    logoElement.onload = () => { logoElement.style.display = 'block'; };
+                    logoElement.referrerPolicy = 'no-referrer';
+                    logoElement.src = src;
+                };
+                next();
             }
         }
 
@@ -3297,10 +3302,7 @@ SOFTWARE. */
                 const link = document.createElement('link');
                 link.rel = 'preload';
                 link.as = 'image';
-                if (photo.crossOrigin) {
-                    link.crossOrigin = photo.crossOrigin;
-                    link.referrerPolicy = 'no-referrer';
-                }
+                if (photo.drivePhoto) link.referrerPolicy = 'no-referrer';
                 if (photo.sizes) link.imageSizes = photo.sizes;
                 if (photo.srcset) link.imageSrcset = photo.srcset;
                 link.href = photo.src;
@@ -3714,7 +3716,11 @@ SOFTWARE. */
             // No Drive, PNGs grandes permanecem PNG mesmo em miniatura. Os cartões
             // recebem uma prévia JPEG; logos e a ampliação conservam o formato original.
             const driveSize = 'w' + width + (photoPreview ? (width > 800 ? '-rj-l85' : '-rj-l78') : '');
-            if (isPublicDriveImage(raw)) return raw.replace(/(?:=w\d+(?:-rj-l\d{1,3})?)?$/, '=' + driveSize);
+            function driveImage(src) {
+                if (width <= 768 && typeof getHostedDrivePreview === 'function') return getHostedDrivePreview(src) || src;
+                return src;
+            }
+            if (isPublicDriveImage(raw)) return driveImage(raw.replace(/(?:=w\d+(?:-rj-l\d{1,3})?)?$/, '=' + driveSize));
             if (host === 'drive.google.com') {
                 const share = /^\/(?:a\/[^/]+\/)?file\/d\/([\w-]+)(?:\/|$)/.exec(url.pathname);
                 const endpoint = /^\/(?:open|uc|thumbnail)\/?$/.test(url.pathname);
@@ -3732,7 +3738,7 @@ SOFTWARE. */
                     return thumbnail.href;
                 }
                 // O endpoint de miniaturas do Drive redireciona para este servidor da própria Google.
-                return 'https://lh3.googleusercontent.com/d/' + id + '=' + driveSize;
+                return driveImage('https://lh3.googleusercontent.com/d/' + id + '=' + driveSize);
             }
             if ((host === 'dropbox.com' || host === 'www.dropbox.com') && /^\/(s|scl\/fi)\//.test(url.pathname)) {
                 if ([...url.searchParams.keys()].some(key => !['dl', 'raw', 'rlkey', 'st'].includes(key))) return raw;
@@ -3789,24 +3795,30 @@ SOFTWARE. */
             const gallery = getImageGallery(raw);
             const index = gallery.findIndex((url, i) => i >= startIndex && processImageUrl(url, 480, true) !== getPlaceholderImage());
             const original = gallery[index];
-            if (!original) return { src: '', srcset: '', sizes: '', crossOrigin: '' };
+            if (!original) return { src: '', srcset: '', sizes: '', drivePhoto: false };
             const src = processImageUrl(original, 480, true);
             const medium = processImageUrl(original, 768, true);
-            if (src === getPlaceholderImage()) return { src: '', srcset: '', sizes: '', crossOrigin: '' };
+            if (src === getPlaceholderImage()) return { src: '', srcset: '', sizes: '', drivePhoto: false };
             const sizes = '(max-width: 495px) clamp(100px, 29vw, 144px), (min-width: 760px) clamp(112px, 12vw, 144px), 144px';
             const srcset = medium !== src ? src + ' 480w, ' + medium + ' 768w, ' + processImageUrl(original, 1080, true) + ' 1080w' : '';
-            return { src, srcset, index, sizes: srcset ? sizes : '', crossOrigin: isPublicDriveImage(src) ? 'anonymous' : '' };
+            return { src, srcset, index, sizes: srcset ? sizes : '', drivePhoto: isPublicDriveImage(src) };
         }
 
         function tryDriveThumbnail(image, width) {
             const src = image.currentSrc || image.src;
-            if (image.dataset.triedThumbnail || !isPublicDriveImage(src)) return false;
-            const id = new URL(src).pathname.split('/').pop().split('=')[0];
-            image.dataset.triedThumbnail = 'true';
+            if (!src || image.dataset.triedThumbnail === 'drive') return false;
+            const url = new URL(src, document.baseURI);
+            const localDirectory = new URL('imagens-cardapio/', document.baseURI);
+            const localId = url.href.startsWith(localDirectory.href) && /^([\w-]+)\.webp$/.exec(url.href.slice(localDirectory.href.length))?.[1];
+            if (!localId && !isPublicDriveImage(src)) return false;
+            const id = localId || url.pathname.split('/').pop().split('=')[0];
+            const preview = !localId && typeof getHostedDrivePreview === 'function' && getHostedDrivePreview(src);
+            const fallbackPreview = !image.dataset.triedThumbnail && preview;
+            image.dataset.triedThumbnail = fallbackPreview ? 'local' : 'drive';
             image.removeAttribute('srcset');
             image.removeAttribute('crossorigin');
             image.referrerPolicy = 'no-referrer';
-            image.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + width;
+            image.src = fallbackPreview || 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + width;
             return true;
         }
 
@@ -3821,8 +3833,7 @@ SOFTWARE. */
             }
             delete image.dataset.triedThumbnail;
             image.dataset.galleryIndex = next.index;
-            if (next.crossOrigin) image.crossOrigin = next.crossOrigin;
-            else image.removeAttribute('crossorigin');
+            image.referrerPolicy = next.drivePhoto ? 'no-referrer' : '';
             image.sizes = next.sizes;
             if (next.srcset) image.srcset = next.srcset;
             else image.removeAttribute('srcset');
@@ -3865,7 +3876,7 @@ SOFTWARE. */
         function cartPhotoAttributes(item) {
             const card = document.querySelector('.food-card[data-product="' + CSS.escape(String(item.id)) + '"] .menu-item-photo img');
             const src = card?.complete && card.naturalWidth ? card.currentSrc : getCoverImage(item.imagem, 180);
-            return (isPublicDriveImage(src) ? 'crossorigin="anonymous" ' : '') + 'src="' + escapeHtml(src) + '" loading="lazy" decoding="async"';
+            return (isPublicDriveImage(src) ? 'referrerpolicy="no-referrer" ' : '') + 'src="' + escapeHtml(src) + '" loading="lazy" decoding="async"';
         }
 
         // Carousel functionality
@@ -3916,8 +3927,7 @@ SOFTWARE. */
                 updateCarouselDisplay();
             };
             zoom.onclick = () => openImageLightbox(processImageUrl(src, 1600), currentProduct?.nome || '', image.currentSrc);
-            if (isPublicDriveImage(src)) image.crossOrigin = 'anonymous';
-            else image.removeAttribute('crossorigin');
+            image.referrerPolicy = isPublicDriveImage(src) ? 'no-referrer' : '';
             image.src = src;
         }
 
@@ -4090,7 +4100,7 @@ SOFTWARE. */
                                     </div>
                                     <div class="menu-item-photo" aria-hidden="true" ${photo.src ? '' : 'hidden'}>
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 17h18M4.5 15a7.5 7.5 0 0 1 15 0M12 6V4m-1 0h2"/></svg>
-                                        ${photo.src ? `<img alt="" width="480" height="300" ${photo.crossOrigin ? 'crossorigin="anonymous" referrerpolicy="no-referrer"' : ''} ${photo.srcset ? `sizes="${photo.sizes}" ${priority ? 'srcset' : 'data-photo-srcset'}="${escapeHtml(photo.srcset)}"` : ''} ${priority ? 'src' : 'data-photo-src'}="${escapeHtml(photo.src)}" loading="${priority ? 'eager' : 'lazy'}" fetchpriority="${priority ? 'high' : 'auto'}" decoding="async" data-gallery-index="${photo.index}" onload="this.classList.add('photo-ready')" onerror="recoverMenuPhoto(this)">` : ''}
+                                        ${photo.src ? `<img alt="" width="480" height="300" ${photo.drivePhoto ? 'referrerpolicy="no-referrer"' : ''} ${photo.srcset ? `sizes="${photo.sizes}" ${priority ? 'srcset' : 'data-photo-srcset'}="${escapeHtml(photo.srcset)}"` : ''} ${priority ? 'src' : 'data-photo-src'}="${escapeHtml(photo.src)}" loading="${priority ? 'eager' : 'lazy'}" fetchpriority="${priority ? 'high' : 'auto'}" decoding="async" data-gallery-index="${photo.index}" onload="this.classList.add('photo-ready')" onerror="recoverMenuPhoto(this)">` : ''}
                                     </div>
                                 </div>
                                 <div class="menu-item-row">
@@ -5116,8 +5126,7 @@ SOFTWARE. */
             const lightboxTitle = document.getElementById('lightbox-title');
             
             const showImage = source => {
-                if (isPublicDriveImage(source)) lightboxImage.crossOrigin = 'anonymous';
-                else lightboxImage.removeAttribute('crossorigin');
+                lightboxImage.referrerPolicy = isPublicDriveImage(source) ? 'no-referrer' : '';
                 lightboxImage.src = source;
             };
             lightboxImage.onerror = () => {
