@@ -550,27 +550,6 @@ SOFTWARE. */
             box-shadow: var(--sombra-card);
         }
         
-        .cart-fab {
-            position: fixed;
-            bottom: 30px;
-            right: 20px;
-            z-index: 1000;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 160px;
-            height: 64px;
-            border-radius: 32px;
-            box-shadow: 0 8px 25px var(--transparencia-whatsapp);
-            backdrop-filter: blur(10px);
-        }
-        
-        .cart-fab:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 35px var(--transparencia-whatsapp-escura);
-        }
-        
         .modal-overlay {
             backdrop-filter: blur(5px);
         }
@@ -987,32 +966,50 @@ SOFTWARE. */
         #hours-text:not(:empty)::before { content: '·'; margin-right: .35rem; }
         #hours-indicator svg { flex: none; }
         nav.category-nav {
-            position: sticky; top: 0 !important; z-index: 30; background: var(--menu-paper);
-            border-bottom: 1px solid var(--menu-line); backdrop-filter: none;
+            position: sticky; top: 0 !important; z-index: 30; background: var(--cor-fundo-card);
+            border-bottom: 1px solid var(--menu-line);
         }
-        .menu-control-bar { display: grid; gap: .4rem; padding-block: .45rem; }
+        .menu-control-bar { display: grid; align-items: center; gap: .15rem; padding-block: .35rem; }
         .menu-search-field {
-            display: flex; align-items: center; gap: .25rem; background: var(--cor-fundo-card);
-            min-width: 0; padding-right: .25rem; border: 1px solid var(--menu-line); border-radius: .5rem;
+            display: flex; align-items: center; min-width: 0; padding-right: .25rem;
+            background: var(--menu-paper); border: 1px solid var(--menu-line); border-radius: .65rem;
         }
-        .menu-search-field:focus-within { outline: 2px solid var(--cor-primaria); outline-offset: 1px; }
-        #search { min-width: 0; width: 100%; height: 43px; padding: 0; color: var(--menu-ink); background: transparent; outline: 0; border: 0; }
+        .menu-search-field:focus-within { outline: 2px solid var(--menu-accent); outline-offset: 1px; }
+        #search { min-width: 0; width: 100%; height: 42px; padding: 0; color: var(--menu-ink); background: transparent; outline: 0; border: 0; }
         #search:focus-visible { outline: 0; }
         #search::-webkit-search-cancel-button { display: none; }
         .menu-icon-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--menu-accent); }
         .category-tools { position: relative; display: flex; align-items: center; gap: .55rem; min-width: 0; }
         .category-tools[hidden] { display: none; }
-        #category-picker summary { display: grid; place-items: center; list-style: none; cursor: pointer;
-            width: 44px; height: 44px; color: var(--menu-accent); background: var(--menu-tint); border-radius: .7rem; }
+        #category-picker { flex: none; }
+        #category-picker summary {
+            display: flex; gap: .4rem; align-items: center; justify-content: center; list-style: none; cursor: pointer;
+            min-width: 44px; min-height: 44px; padding-inline: .65rem; color: var(--menu-accent);
+            border-inline-start: 1px solid var(--menu-line); font: 600 .86rem/1.2 var(--menu-sans);
+        }
+        #category-picker summary:is(:hover,:focus-visible), #category-picker[open] summary { background: var(--menu-tint); }
         #category-picker summary::-webkit-details-marker { display: none; }
-        #category-strip { flex: 1; display: flex; min-width: 0; overflow-x: auto; gap: .25rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+        #category-strip {
+            flex: 1; display: flex; min-width: 0; overflow-x: auto; gap: .85rem; scrollbar-width: none; overscroll-behavior-x: contain;
+            --fade-start: 0px; --fade-end: 0px;
+            mask-image: linear-gradient(to right, transparent, black var(--fade-start), black calc(100% - var(--fade-end)), transparent);
+        }
+        #category-strip.more-before { --fade-start: 1.2rem; }
+        #category-strip.more-after { --fade-end: 1.2rem; }
         #category-strip::-webkit-scrollbar { display: none; }
-        #category-strip button { flex: none; white-space: nowrap; padding: .5rem .85rem; min-height: 44px; border-radius: .7rem;
-            color: var(--menu-ink); font: 600 .875rem/1.2 var(--menu-sans); }
-        #category-strip button.active { color: var(--menu-accent); background: var(--menu-tint); box-shadow: inset 0 -2px var(--menu-accent); }
+        #category-strip button {
+            flex: none; position: relative; white-space: nowrap; min-height: 44px; padding-inline: .25rem;
+            color: var(--menu-ink); font: 500 .9rem/1.2 var(--menu-sans) !important;
+        }
+        #category-strip button.active { color: var(--menu-accent); font-weight: 700 !important; }
+        #category-strip button.active::after {
+            content: ''; position: absolute; inset: auto .25rem .15rem; height: 3px; border-radius: 2px; background: currentColor;
+        }
+        #category-strip button:hover { color: var(--menu-accent); }
         #category-strip button:focus-visible { outline-offset: -3px; }
+        @media (max-width: 639px) { #category-picker summary span { display: none; } }
         #category-nav {
-            position: absolute; z-index: 2; top: calc(100% + .3rem); left: 0; width: min(100%,21rem);
+            position: absolute; z-index: 2; top: calc(100% + .3rem); right: 0; width: min(100%,21rem);
             padding: .35rem; max-height: min(50dvh,24rem); overflow: auto; overscroll-behavior: contain;
             border: 1px solid var(--menu-line); border-radius: .7rem; background: var(--cor-fundo-card);
             box-shadow: 0 8px 24px rgba(30,22,12,.13);
@@ -1135,9 +1132,25 @@ SOFTWARE. */
             .loaded .menu-brand-copy { animation: menu-cover-reveal .36s ease-out both; }
             @keyframes menu-cover-reveal { from { opacity: .4; transform: translateY(5px); } }
         }
-        .cart-fab { height: 56px; min-width: 150px; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); border-radius: 1.1rem; z-index: 35; }
-        #cart-fab svg { width: 25px; height: 25px; margin-top: 0 !important; }
-        #cart-count { width: 1.3rem; height: 1.3rem; font-size: .75rem; border: 0; }
+        .cart-fab {
+            position: fixed; z-index: 35; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+            align-items: center; gap: .75rem; padding: .65rem .95rem; min-height: 52px; min-width: 15rem;
+            border-radius: .85rem; background: var(--menu-accent); color: white; text-align: left;
+            box-shadow: 0 3px 12px rgba(25,18,10,.18);
+        }
+        .cart-fab:hover { filter: brightness(.94); }
+        .cart-fab svg { width: 21px; height: 21px; flex: none; }
+        .cart-fab-copy { display: grid; line-height: 1.2; flex: none; }
+        .cart-fab-copy strong { font-size: .94rem; font-weight: 650; }
+        #cart-count { margin-top: .12rem; font-size: .76rem; opacity: .85; }
+        #cart-total {
+            margin-inline-start: auto; padding-inline-start: .75rem; border-inline-start: 1px solid rgba(255,255,255,.32);
+            font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right;
+        }
+        @media (max-width: 639px) {
+            .cart-fab { left: max(1rem, env(safe-area-inset-left)); min-width: 0; }
+            body:has(.cart-fab:not(.hidden)) .store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+        }
         body:has([role="dialog"]:not(.hidden)) { overflow: hidden !important; }
         #product-modal .slide-up { display: flex; flex-direction: column; }
         #product-modal { --product-slide-distance: clamp(4rem, 14vh, 8rem); }
@@ -1187,8 +1200,67 @@ SOFTWARE. */
         #carousel-container.photo-missing #carousel-image { visibility: hidden; }
         .carousel-nav-btn { width: 44px; height: 44px; }
         .modal-overlay { backdrop-filter: none; overscroll-behavior: contain; }
+        :is(#product-modal, #cart-modal, #edit-notes-modal, #checkout-modal) .slide-up {
+            background-color: var(--cor-fundo-card);
+        }
+        .checkout-sheet { color: var(--menu-ink); }
         #checkout-modal .checkout-step { padding: clamp(1rem, 4vw, 1.5rem); }
-        #checkout-modal :is(label:has(input:checked), label:focus-within),
+        .checkout-heading {
+            display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem;
+            padding-bottom: .7rem; border-bottom: 1px solid var(--menu-line);
+        }
+        .checkout-heading h3 { flex: 1; font-size: clamp(1.15rem, 4.6vw, 1.4rem); line-height: 1.15; }
+        .checkout-step-number {
+            display: grid; place-items: center; flex: none; width: 2rem; height: 2rem;
+            border-radius: .65rem; background: var(--menu-tint); color: var(--menu-accent); font-weight: 700;
+        }
+        .checkout-choices { display: grid; gap: .55rem; }
+        .checkout-choice {
+            display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem;
+            border: 1px solid var(--menu-line); border-radius: .85rem; background: var(--cor-fundo-card); cursor: pointer;
+        }
+        .checkout-choice-icon { flex: none; width: 2.25rem; height: 2.25rem; padding: .45rem; border-radius: .6rem; background: var(--menu-tint); color: var(--menu-accent); }
+        .checkout-choice:has(:checked) {
+            border-color: var(--menu-accent); background: var(--menu-tint); box-shadow: inset 0 0 0 1px var(--menu-accent);
+        }
+        .checkout-choice:has(:focus-visible) { outline: 2px solid var(--menu-accent); outline-offset: 2px; }
+        .checkout-choice input { order: 1; flex: none; margin-inline-start: auto; width: 1.1rem; height: 1.1rem; accent-color: var(--menu-accent); }
+        .checkout-choice .font-medium { font-weight: 700; }
+        .checkout-choice .text-sm { margin-top: .1rem; font-size: .85rem; color: var(--menu-ink); }
+        .checkout-link {
+            display: inline-flex; align-items: center; gap: .5rem; justify-self: start; min-height: 44px;
+            color: var(--menu-accent); font-size: .86rem; font-weight: 650; text-align: start;
+            text-decoration: underline; text-underline-offset: .2em;
+        }
+        .checkout-link:hover { text-decoration-thickness: 2px; }
+        .checkout-link[hidden] { display: none; }
+        #delivery-fields:has(input, select) { margin-top: .75rem; }
+        #cep-mode-container > div { flex-wrap: wrap; }
+        #checkout-modal :where(input:not([type=radio], [type=checkbox]), select, textarea) {
+            min-width: 0; min-height: 44px; border-radius: .65rem; background: var(--cor-fundo-card); color: var(--menu-ink);
+        }
+        #checkout-modal textarea { resize: vertical; }
+        .checkout-actions {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: .6rem;
+            margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--menu-line);
+        }
+        .checkout-actions button {
+            display: flex; align-items: center; justify-content: center; gap: .45rem;
+            min-height: 46px; padding: .5rem; border-radius: .6rem; font-weight: 650;
+        }
+        .checkout-secondary { border: 1px solid var(--menu-line); color: var(--menu-ink); background: var(--cor-fundo-card); }
+        .checkout-secondary:hover { background: var(--menu-tint); }
+        .checkout-primary { background: var(--menu-accent); color: white; }
+        .checkout-primary:hover { filter: brightness(.92); }
+        .checkout-primary:disabled { opacity: .55; }
+        .checkout-summary {
+            margin-bottom: 1.1rem; padding: 1rem 1rem .3rem; border-radius: .85rem;
+            border: 1px solid var(--menu-line); background: var(--cor-fundo-card); font-variant-numeric: tabular-nums;
+        }
+        .checkout-summary > div:last-child { padding-top: 0; }
+        .checkout-summary #checkout-order-total { text-align: end; line-height: 1.2; }
+        #coupon-toggle-btn { width: 100%; justify-content: space-between; }
+        #coupon-field-container:not([inert]) { margin-bottom: .65rem; }
         #product-modal label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--cor-primaria); }
         :is(#product-modal, #cart-modal, #checkout-modal, #edit-notes-modal) button[aria-label^="Fechar"],
         .quantity-btn { min-width: 44px; min-height: 44px; }
@@ -1200,7 +1272,6 @@ SOFTWARE. */
         :is(#cart-modal, #checkout-modal, #product-modal) .slide-up { border-top: 3px solid var(--menu-accent); }
         .menu-stepper, #add-to-cart-btn { border-radius: .5rem; }
         #add-to-cart-btn { background: var(--menu-accent); }
-        #cart-fab { box-shadow: 0 5px 18px rgba(25,18,10,.16); }
         @media (max-width: 639px) {
             #cart-modal > div, #product-modal > div, #checkout-modal > div, #edit-notes-modal > div {
                 min-height: 100%; height: 100%; align-items: flex-end; padding: max(1.5rem, env(safe-area-inset-top)) 0 0;
@@ -1270,7 +1341,7 @@ SOFTWARE. */
             .closed-sheet { width: 100%; border-radius: 1.25rem 1.25rem 0 0; padding-bottom: max(1rem,env(safe-area-inset-bottom)); }
         }
         #cart-modal .cart-sheet { display: flex; flex-direction: column; overflow: hidden; max-height: min(86dvh,44rem);
-            background: var(--cor-fundo-card); border: 0; color: var(--menu-ink); padding: 0; }
+            border: 0; color: var(--menu-ink); padding: 0; }
         .cart-heading, .cart-bottom { flex: none; padding: .85rem 1.15rem; }
         .cart-heading { display: flex; align-items: center; gap: .4rem; border-bottom: 1px solid var(--menu-line); }
         .cart-heading > div { flex: 1; }
@@ -1383,11 +1454,14 @@ SOFTWARE. */
                 </button>
             </form>
             <div class="category-tools">
-            <details id="category-picker">
-                <summary aria-label="Ver todas as categorias" title="Todas as categorias"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><path stroke-width="2.8" d="M4 6h.1M4 12h.1M4 18h.1"/></svg></summary>
-                <div id="category-nav" aria-label="Escolher categoria"></div>
-            </details>
-            <div id="category-strip" role="group" aria-label="Categorias do cardápio"></div>
+                <div id="category-strip" role="group" aria-label="Categorias do cardápio"></div>
+                <details id="category-picker">
+                    <summary aria-label="Ver todas as categorias" title="Todas as categorias">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><path stroke-width="2.8" d="M4 6h.1M4 12h.1M4 18h.1"/></svg>
+                        <span>Categorias</span>
+                    </summary>
+                    <div id="category-nav" aria-label="Escolher categoria"></div>
+                </details>
             </div>
         </div>
     </nav>
@@ -1442,25 +1516,19 @@ SOFTWARE. */
     </footer>
 
     <!-- Cart FAB -->
-    <button id="cart-fab" class="cart-fab text-white shadow-lg hidden" style="background-color: var(--cor-whatsapp) !important;" onclick="openCart()" onmouseover="this.style.backgroundColor='var(--cor-whatsapp-hover)'" onmouseout="this.style.backgroundColor='var(--cor-whatsapp)'">
-        <div class="flex items-center space-x-4 px-5">
-            <div class="relative">
-                <svg class="w-9 h-9 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-top: 6px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m1.6 8L6 5H3m4 8a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4z"/>
-                </svg>
-                <div id="cart-count" class="absolute -top-2 -right-2 bg-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold border-2" style="color: green !important; border-color: green !important;">0</div>
-            </div>
-            <div class="text-left">
-                <div class="text-xs opacity-90 font-medium">Ver carrinho</div>
-                <div class="font-bold text-base" id="cart-total">R$ 0,00</div>
-            </div>
-        </div>
+    <button id="cart-fab" class="cart-fab hidden" type="button" onclick="openCart()">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4h3l2.3 10.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L21 7H6.2"/>
+            <circle cx="10" cy="19.5" r="1.25"/><circle cx="18" cy="19.5" r="1.25"/>
+        </svg>
+        <span class="cart-fab-copy"><strong>Ver carrinho</strong><span id="cart-count">0 itens</span></span>
+        <span id="cart-total">R$ 0,00</span>
     </button>
 
     <!-- Product Modal -->
     <div id="product-modal" role="dialog" aria-modal="true" aria-label="Detalhes do produto" class="fixed inset-0 bg-black bg-opacity-50 modal-overlay hidden z-50" onclick="closeModal(event)">
         <div class="flex items-start justify-center min-h-screen p-4 pt-8">
-            <div class="relative bg-white rounded-2xl w-full max-w-md slide-up max-h-[85vh] overflow-visible" onclick="event.stopPropagation()">
+            <div class="relative rounded-2xl w-full max-w-md slide-up max-h-[85vh] overflow-visible" onclick="event.stopPropagation()">
                 <!-- Close Button positioned at modal edge -->
                 <button aria-label="Fechar detalhes do produto" onclick="closeModal()" class="absolute -top-3 -right-3 bg-white shadow-lg rounded-full p-2 text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-all duration-200 z-20 w-10 h-10 flex items-center justify-center font-bold text-xl">
                     ✕
@@ -1510,7 +1578,7 @@ SOFTWARE. */
     <!-- Edit Notes Modal -->
     <div id="edit-notes-modal" role="dialog" aria-modal="true" aria-label="Editar observações" class="fixed inset-0 bg-black bg-opacity-50 modal-overlay hidden z-50" onclick="closeEditNotes(event)">
         <div class="flex items-center justify-center min-h-screen p-4">
-            <div class="bg-white rounded-2xl w-full max-w-md slide-up" onclick="event.stopPropagation()">
+            <div class="rounded-2xl w-full max-w-md slide-up" onclick="event.stopPropagation()">
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-xl font-bold">Editar Observações</h3>
@@ -1542,64 +1610,67 @@ SOFTWARE. */
     <!-- Checkout Modal -->
     <div id="checkout-modal" role="dialog" aria-modal="true" aria-label="Finalizar pedido" class="fixed inset-0 bg-black bg-opacity-50 modal-overlay hidden z-50" onclick="closeCheckout(event)">
         <div class="flex items-start justify-center min-h-screen p-4 pt-8">
-            <div class="rounded-2xl w-full max-w-lg slide-up max-h-[85vh] overflow-y-auto" style="background-color: var(--cor-fundo) !important;" onclick="event.stopPropagation()">
+            <div class="checkout-sheet rounded-2xl w-full max-w-lg slide-up overflow-y-auto" onclick="event.stopPropagation()">
                 
 
 
                 <!-- Step 2: Delivery Type -->
                 <div id="checkout-step-2" class="checkout-step p-6 hidden">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background-color: var(--cor-primaria) !important; color: white !important;">1</div>
-                            <h3 class="text-xl font-bold">Tipo de Recebimento</h3>
-                        </div>
-                        <button aria-label="Fechar checkout" onclick="closeCheckout()" style="color: var(--cor-texto-secundario) !important;" onmouseover="this.style.color='var(--cor-texto)'" onmouseout="this.style.color='var(--cor-texto-secundario)'">✕</button>
-                    </div>
+                    <header class="checkout-heading">
+                        <span class="checkout-step-number" aria-label="Etapa 1 de 2">1</span>
+                        <h3>Tipo de Recebimento</h3>
+                        <button class="menu-dialog-dismiss" type="button" aria-label="Fechar checkout" onclick="closeCheckout()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                    </header>
                     
-                    <div id="delivery-options" class="space-y-3 mb-6">
-                        <label class="flex items-center p-4 rounded-lg cursor-pointer" style="border: 1px solid var(--cor-borda) !important; background-color: white !important;" onmouseover="this.style.backgroundColor='#f9f9f9'" onmouseout="this.style.backgroundColor='white'">
-                            <input type="radio" name="delivery-type" value="local" class="mr-3" onchange="handleDeliveryTypeChange()">
+                    <div id="delivery-options" class="checkout-choices">
+                        <label class="checkout-choice">
+                            <input type="radio" name="delivery-type" value="local" onchange="handleDeliveryTypeChange()">
+                            <svg class="checkout-choice-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v5c0 2 1 3 3 3s3-1 3-3V3M7 3v18m12 0V3c-3 2-5 7-5 10h5"/></svg>
                             <div>
-                                <div class="font-medium">🍽️ Consumir no Local</div>
-                                <div class="text-sm" style="color: var(--cor-texto) !important;">Comer no restaurante</div>
+                                <div class="font-medium">Consumir no Local</div>
+                                <div class="text-sm">Comer no restaurante</div>
                             </div>
                         </label>
                         
-                        <label class="flex items-center p-4 rounded-lg cursor-pointer" style="border: 1px solid var(--cor-borda) !important; background-color: white !important;" onmouseover="this.style.backgroundColor='#f9f9f9'" onmouseout="this.style.backgroundColor='white'">
-                            <input type="radio" name="delivery-type" value="pickup" class="mr-3" onchange="handleDeliveryTypeChange()">
+                        <label class="checkout-choice">
+                            <input type="radio" name="delivery-type" value="pickup" onchange="handleDeliveryTypeChange()">
+                            <svg class="checkout-choice-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
                             <div>
-                                <div class="font-medium">🥡 Retirar no Balcão</div>
-                                <div class="text-sm" style="color: var(--cor-texto) !important;">Buscar no restaurante</div>
+                                <div class="font-medium">Retirar no Balcão</div>
+                                <div class="text-sm">Buscar no restaurante</div>
                             </div>
                         </label>
                         
-                        <label class="flex items-center p-4 rounded-lg cursor-pointer" style="border: 1px solid var(--cor-borda) !important; background-color: white !important;" onmouseover="this.style.backgroundColor='#f9f9f9'" onmouseout="this.style.backgroundColor='white'">
-                            <input type="radio" name="delivery-type" value="delivery" class="mr-3" onchange="handleDeliveryTypeChange()">
+                        <label class="checkout-choice">
+                            <input type="radio" name="delivery-type" value="delivery" onchange="handleDeliveryTypeChange()">
+                            <svg class="checkout-choice-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H8m6-8h4l3 4v4h-2M3 17V9m11 8h1"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
                             <div>
-                                <div class="font-medium">🛵 Delivery</div>
-                                <div class="text-sm" style="color: var(--cor-texto) !important;">Entrega em casa</div>
+                                <div class="font-medium">Delivery</div>
+                                <div class="text-sm">Entrega em casa</div>
                             </div>
                         </label>
                         
-                        <label class="flex items-center p-4 rounded-lg cursor-pointer" style="border: 1px solid var(--cor-borda) !important; background-color: white !important;" onmouseover="this.style.backgroundColor='#f9f9f9'" onmouseout="this.style.backgroundColor='white'">
-                            <input type="radio" name="delivery-type" value="default" class="mr-3" onchange="handleDeliveryTypeChange()">
+                        <label class="checkout-choice">
+                            <input type="radio" name="delivery-type" value="default" onchange="handleDeliveryTypeChange()">
+                            <svg class="checkout-choice-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6"/></svg>
                             <div>
-                                <div class="font-medium">📋 Padrão</div>
-                                <div class="text-sm" style="color: var(--cor-texto) !important;">Sem especificação</div>
+                                <div class="font-medium">Padrão</div>
+                                <div class="text-sm">Sem especificação</div>
                             </div>
                         </label>
+                        <button id="show-other-options" class="checkout-link" type="button" onclick="toggleDeliveryOptions()" hidden>Alterar recebimento</button>
                     </div>
                     
                     <!-- Dynamic fields based on delivery type -->
-                    <div id="delivery-fields" class="mb-6">
+                    <div id="delivery-fields">
                         <!-- Fields will be populated based on selection -->
                     </div>
                     
-                    <div class="flex space-x-3">
-                        <button onclick="backToCart()" class="flex-1 py-3 rounded-lg font-medium transition-colors" style="background-color: var(--cor-fundo-secundario) !important; color: var(--cor-texto) !important;" onmouseover="this.style.backgroundColor='var(--cor-borda)'" onmouseout="this.style.backgroundColor='var(--cor-fundo-secundario)'">
+                    <div class="checkout-actions">
+                        <button type="button" onclick="backToCart()" class="checkout-secondary">
                             ← Voltar
                         </button>
-                        <button onclick="nextStep(3)" id="step2-continue" class="flex-1 py-3 rounded-lg font-medium transition-colors" style="background-color: var(--cor-primaria) !important; color: white !important;" onmouseover="this.style.backgroundColor='var(--cor-primaria-hover)'" onmouseout="this.style.backgroundColor='var(--cor-primaria)'">
+                        <button type="button" id="step2-continue" onclick="nextStep(3)" class="checkout-primary">
                             Continuar →
                         </button>
                     </div>
@@ -1607,16 +1678,14 @@ SOFTWARE. */
 
                 <!-- Step 3: Customer Info -->
                 <div id="checkout-step-3" class="checkout-step p-6 hidden">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background-color: var(--cor-primaria) !important; color: white !important;">2</div>
-                            <h3 class="text-xl font-bold">Finalizar Pedido</h3>
-                        </div>
-                        <button aria-label="Fechar checkout" onclick="closeCheckout()" style="color: var(--cor-texto-secundario) !important;" onmouseover="this.style.color='var(--cor-texto)'" onmouseout="this.style.color='var(--cor-texto-secundario)'">✕</button>
-                    </div>
+                    <header class="checkout-heading">
+                        <span class="checkout-step-number" aria-label="Etapa 2 de 2">2</span>
+                        <h3>Finalizar Pedido</h3>
+                        <button class="menu-dialog-dismiss" type="button" aria-label="Fechar checkout" onclick="closeCheckout()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                    </header>
                     
                     <!-- RESUMO DO PEDIDO - VERSÃO COMPACTA -->
-                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-4">
+                    <div id="checkout-summary" class="checkout-summary">
                         
                         <!-- Título -->
                         <div class="flex items-center space-x-2 mb-3">
@@ -1664,17 +1733,13 @@ SOFTWARE. */
                         <div class="border-t border-gray-200 pt-3">
                             
                             <!-- Botão para expandir cupom -->
-                            <div id="coupon-toggle-btn" class="cursor-pointer transition-all duration-200" onclick="toggleCouponField()">
-                                <div class="flex items-center justify-center space-x-2 py-2 px-3 rounded-lg border border-dashed transition-all duration-200" style="border-color: var(--cor-primaria) !important; background-color: rgba(var(--cor-primaria-rgb), 0.05) !important;" onmouseover="this.style.backgroundColor='rgba(var(--cor-primaria-rgb), 0.1)'; this.style.transform='translateY(-1px)'" onmouseout="this.style.backgroundColor='rgba(var(--cor-primaria-rgb), 0.05)'; this.style.transform='translateY(0)'">
-                                    <span class="text-xs font-medium" style="color: var(--cor-primaria) !important;">🎟️ Tenho um cupom de desconto</span>
-                                    <svg id="coupon-arrow" class="w-3 h-3 transition-transform duration-200" style="color: var(--cor-primaria) !important;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                            
+                            <button id="coupon-toggle-btn" type="button" class="checkout-link" aria-expanded="false" aria-controls="coupon-field-container" onclick="toggleCouponField()">
+                                Tenho um cupom de desconto
+                                <svg id="coupon-arrow" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
+                            </button>
+
                             <!-- Campo expansível (inicialmente oculto) -->
-                            <div id="coupon-field-container" class="overflow-hidden transition-all duration-300" style="max-height: 0; opacity: 0;">
+                            <div id="coupon-field-container" inert class="overflow-hidden transition-all duration-300" style="max-height: 0; opacity: 0;">
                                 <div class="pt-3">
                                     
                                     <div class="flex space-x-2">
@@ -1719,12 +1784,12 @@ SOFTWARE. */
                     
                     <div class="space-y-4 mb-6">
                         <div>
-                            <label class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Nome *</label>
+                            <label for="customer-name" class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Nome *</label>
                             <input type="text" id="customer-name" class="w-full px-3 py-2 rounded-lg" style="border: 1px solid var(--cor-borda) !important; --tw-ring-color: var(--cor-primaria) !important;" placeholder="Seu nome completo" autocomplete="off" oninput="clearFieldError('customer-name')" onfocus="this.style.borderColor='var(--cor-primaria)'; this.style.outline='2px solid var(--cor-primaria)'; this.style.outlineOffset='2px'" onblur="this.style.borderColor='var(--cor-borda)'; this.style.outline='none'">
                         </div>
                         
                         <div id="whatsapp-field" class="hidden">
-                            <label class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">WhatsApp *</label>
+                            <label for="customer-whatsapp" class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">WhatsApp *</label>
                             <div class="flex space-x-2">
                                 <select id="country-code" class="px-3 py-2 rounded-lg" style="border: 1px solid var(--cor-borda) !important; --tw-ring-color: var(--cor-primaria) !important; min-width: 120px;" onfocus="this.style.borderColor='var(--cor-primaria)'; this.style.outline='2px solid var(--cor-primaria)'; this.style.outlineOffset='2px'" onblur="this.style.borderColor='var(--cor-borda)'; this.style.outline='none'" onchange="updatePhonePlaceholder()">
                                     <option value="55" data-flag="🇧🇷" data-format="(99) 9 9999-9999">🇧🇷 +55</option>
@@ -1765,7 +1830,7 @@ SOFTWARE. */
                             <div class="flex flex-col space-y-4 md:flex-row md:space-y-0 md:space-x-4">
                                 <!-- Forma de Pagamento (lado esquerdo) -->
                                 <div class="w-full md:flex-1">
-                                    <label class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Forma de Pagamento *</label>
+                                    <label for="payment-method" class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Forma de Pagamento *</label>
                                     <select id="payment-method" class="w-full px-3 py-2 rounded-lg" style="border: 1px solid var(--cor-borda) !important; --tw-ring-color: var(--cor-primaria) !important;" onchange="clearFieldError('payment-method'); handlePaymentMethodChange()" onfocus="this.style.borderColor='var(--cor-primaria)'; this.style.outline='2px solid var(--cor-primaria)'; this.style.outlineOffset='2px'" onblur="this.style.borderColor='var(--cor-borda)'; this.style.outline='none'">
                                         <option value="">Selecione...</option>
                                         <!-- Options will be populated dynamically by setupPaymentMethods() from spreadsheet -->
@@ -1788,23 +1853,23 @@ SOFTWARE. */
                             
                             <!-- Linha 2: Campo de Valor do Troco (aparece embaixo quando switcher ativado) -->
                             <div id="money-change" class="w-full hidden">
-                                <label class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Valor para Troco</label>
+                                <label for="change-amount" class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Valor para Troco</label>
                                 <input type="tel" id="change-amount" class="w-full px-3 py-2 rounded-lg" style="border: 1px solid var(--cor-borda) !important; --tw-ring-color: var(--cor-primaria) !important;" placeholder="Ex: R$ 50,00" autocomplete="off" inputmode="numeric" onfocus="this.style.borderColor='var(--cor-primaria)'; this.style.outline='2px solid var(--cor-primaria)'; this.style.outlineOffset='2px'" onblur="this.style.borderColor='var(--cor-borda)'; this.style.outline='none'">
                                 <p class="text-xs mt-1" style="color: var(--cor-texto-secundario) !important; font-size: 11px;">Informe o valor que você tem para receber o troco</p>
                             </div>
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Observações</label>
+                            <label for="order-notes" class="block text-sm font-medium mb-2" style="color: var(--cor-texto) !important;">Observações</label>
                             <textarea id="order-notes" class="w-full px-3 py-2 rounded-lg" style="border: 1px solid var(--cor-borda) !important; --tw-ring-color: var(--cor-primaria) !important;" rows="3" placeholder="Alguma observação especial?" onfocus="focusOrderNotesField(this)" onblur="this.style.borderColor='var(--cor-borda)'; this.style.outline='none'"></textarea>
                         </div>
                     </div>
                     
-                    <div class="flex space-x-3">
-                        <button onclick="prevStep(2)" class="w-2/5 py-3 rounded-lg font-medium transition-colors" style="background-color: var(--cor-fundo-secundario) !important; color: var(--cor-texto) !important;" onmouseover="this.style.backgroundColor='var(--cor-borda)'" onmouseout="this.style.backgroundColor='var(--cor-fundo-secundario)'">
+                    <div class="checkout-actions">
+                        <button type="button" onclick="prevStep(2)" class="checkout-secondary">
                             ← Voltar
                         </button>
-                        <button onclick="finalizeOrder()" class="w-3/5 py-3 rounded-lg font-medium transition-colors flex items-center justify-center space-x-2" style="background-color: var(--cor-whatsapp) !important; color: white !important;" onmouseover="this.style.backgroundColor='var(--cor-whatsapp-hover)'" onmouseout="this.style.backgroundColor='var(--cor-whatsapp)'">
+                        <button type="button" onclick="finalizeOrder()" class="checkout-primary">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
                             </svg>
@@ -2485,7 +2550,7 @@ SOFTWARE. */
                         const subtitleElement = localOption.querySelector('.text-sm');
                         
                         if (titleElement && config.label1) {
-                            titleElement.textContent = `🍽️ ${config.label1}`;
+                            titleElement.textContent = config.label1;
                         }
                         if (subtitleElement && config.label2) {
                             subtitleElement.textContent = config.label2;
@@ -2505,7 +2570,7 @@ SOFTWARE. */
                         const subtitleElement = pickupOption.querySelector('.text-sm');
                         
                         if (titleElement && config.label1) {
-                            titleElement.textContent = `🥡 ${config.label1}`;
+                            titleElement.textContent = config.label1;
                         }
                         if (subtitleElement && config.label2) {
                             subtitleElement.textContent = config.label2;
@@ -2525,7 +2590,7 @@ SOFTWARE. */
                         const subtitleElement = deliveryOption.querySelector('.text-sm');
                         
                         if (titleElement && config.label1) {
-                            titleElement.textContent = `🛵 ${config.label1}`;
+                            titleElement.textContent = config.label1;
                         }
                         if (subtitleElement && config.label2) {
                             subtitleElement.textContent = config.label2;
@@ -2545,7 +2610,7 @@ SOFTWARE. */
                         const subtitleElement = defaultOption.querySelector('.text-sm');
                         
                         if (titleElement && config.label1) {
-                            titleElement.textContent = `📋 ${config.label1}`;
+                            titleElement.textContent = config.label1;
                         }
                         if (subtitleElement && config.label2) {
                             subtitleElement.textContent = config.label2;
@@ -3980,6 +4045,7 @@ SOFTWARE. */
                 scrollToCategory(button.dataset.category);
             };
             if (sortedCategories.length) updateActiveCategory(sortedCategories[0].nome_categoria);
+            updateCategoryStripEdges();
         }
 
         function menuScrollBehavior() {
@@ -4591,7 +4657,8 @@ SOFTWARE. */
             const hasConsultationItems = cart.some(isConsultationItem);
             updateCheckoutOrderTotal();
 
-            document.getElementById('cart-count').textContent = cartCount;
+            const countText = cartCount === 1 ? '1 item' : `${cartCount} itens`;
+            document.getElementById('cart-count').textContent = countText;
             
             // Exibir total apenas se houver itens com preço válido
             const cartTotalElement = document.getElementById('cart-total');
@@ -4616,8 +4683,7 @@ SOFTWARE. */
             // Atualizar contador de itens no modal do carrinho
             const itemsCountElement = document.getElementById('cart-modal-items-count');
             if (itemsCountElement) {
-                const itemText = cartCount === 1 ? 'item' : 'itens';
-                itemsCountElement.textContent = `${cartCount} ${itemText}`;
+                itemsCountElement.textContent = countText;
             }
             
             // Check if checkout is enabled
@@ -4748,7 +4814,7 @@ SOFTWARE. */
             // Atualizar FAB do carrinho (contador)
             const cartCountElement = document.getElementById('cart-count');
             if (cartCountElement) {
-                cartCountElement.textContent = '0';
+                cartCountElement.textContent = '0 itens';
             }
             
             // Atualizar contador de itens no modal
@@ -5307,51 +5373,14 @@ SOFTWARE. */
             });
         }
 
-        // Show "Outras opções" button
         function showOtherOptionsButton() {
-            const deliveryOptions = document.getElementById('delivery-options');
-            let showOtherOptionsBtn = document.getElementById('show-other-options');
-            
-            if (!showOtherOptionsBtn) {
-                showOtherOptionsBtn = document.createElement('button');
-                showOtherOptionsBtn.id = 'show-other-options';
-                showOtherOptionsBtn.type = 'button';
-                showOtherOptionsBtn.className = 'text-sm font-medium mt-3 mb-1 py-2 px-4 rounded-md transition-all duration-200 flex items-center justify-center';
-                showOtherOptionsBtn.style.backgroundColor = 'var(--cor-terciaria, #6B7280)';
-                showOtherOptionsBtn.style.color = 'white';
-                showOtherOptionsBtn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
-                showOtherOptionsBtn.style.width = 'auto';
-                showOtherOptionsBtn.style.alignSelf = 'flex-start';
-                showOtherOptionsBtn.onmouseenter = function() { 
-                    // Escurecer 30% a cor terciária
-                    const corTerciaria = getComputedStyle(document.documentElement).getPropertyValue('--cor-terciaria').trim() || '#6B7280';
-                    const corEscurecida = escurecerCor30Porcento(corTerciaria);
-                    this.style.backgroundColor = corEscurecida;
-                    this.style.transform = 'translateY(-1px)';
-                    this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.15)';
-                };
-                showOtherOptionsBtn.onmouseleave = function() { 
-                    this.style.backgroundColor = 'var(--cor-terciaria, #6B7280)'; 
-                    this.style.transform = 'translateY(0)';
-                    this.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
-                };
-                showOtherOptionsBtn.innerHTML = '↩️ Mostrar outras opções de entrega';
-                showOtherOptionsBtn.onclick = toggleDeliveryOptions;
-                deliveryOptions.appendChild(showOtherOptionsBtn);
-            }
-            
-            showOtherOptionsBtn.style.display = 'block';
+            document.getElementById('show-other-options').hidden = false;
         }
 
-        // Hide "Outras opções" button
         function hideOtherOptionsButton() {
-            const showOtherOptionsBtn = document.getElementById('show-other-options');
-            if (showOtherOptionsBtn) {
-                showOtherOptionsBtn.style.display = 'none';
-            }
+            document.getElementById('show-other-options').hidden = true;
         }
 
-        // Toggle delivery options visibility
         function toggleDeliveryOptions() {
             document.querySelectorAll('input[name="delivery-type"]').forEach(radio => { radio.checked = false; });
             handleDeliveryTypeChange();
@@ -5619,7 +5648,7 @@ SOFTWARE. */
             const discountRow = document.getElementById('discount-row');
             const discountLabelElement = document.getElementById('discount-label');
             const discountElement = document.getElementById('order-discount');
-            const orderSummaryBlock = document.querySelector('.bg-white.border.border-gray-200.rounded-lg.shadow-sm.p-4.mb-4');
+            const orderSummaryBlock = document.getElementById('checkout-summary');
             
             if (!subtotalElement) return;
             
@@ -5953,6 +5982,8 @@ SOFTWARE. */
             
             const isExpanded = container.style.maxHeight !== '0px' && container.style.maxHeight !== '';
             
+            toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+            container.inert = isExpanded;
             if (isExpanded) {
                 // Contrair
                 container.style.maxHeight = '0';
@@ -6036,6 +6067,8 @@ SOFTWARE. */
             const container = document.getElementById('coupon-field-container');
             const arrow = document.getElementById('coupon-arrow');
             if (container && arrow) {
+                document.getElementById('coupon-toggle-btn').setAttribute('aria-expanded', 'false');
+                container.inert = true;
                 container.style.maxHeight = '0';
                 container.style.opacity = '0';
                 arrow.style.transform = 'rotate(0deg)';
@@ -6680,7 +6713,7 @@ SOFTWARE. */
                 <div id="cep-mode-container">
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <label for="cep" class="block text-sm font-medium">CEP *</label>
-                        <button type="button" class="text-sm underline" onclick="toggleAddressMode()">Digitar endereço manualmente</button>
+                        <button type="button" class="checkout-link" onclick="toggleAddressMode()">Digitar endereço manualmente</button>
                     </div>
                     <input type="text" id="cep" class="${fieldClass}" placeholder="00000-000"
                         autocomplete="postal-code" inputmode="numeric" maxlength="9" aria-describedby="cep-status">
@@ -6688,7 +6721,7 @@ SOFTWARE. */
                 </div>
                 <div id="address-fields" class="space-y-4 hidden">${addressFields('')}</div>
                 <div id="manual-address-container" class="space-y-4 hidden">
-                    <button type="button" class="text-sm underline" onclick="toggleAddressMode()">Usar meu CEP</button>
+                    <button type="button" class="checkout-link" onclick="toggleAddressMode()">Usar meu CEP</button>
                     ${addressFields('manual-')}
                 </div>
                 <datalist id="delivery-neighborhoods"></datalist>
@@ -7321,59 +7354,7 @@ SOFTWARE. */
             return currencyConfig[currency] || currencyConfig['BRL'];
         }
 
-        /**
-         * Função para escurecer uma cor em 30%
-         * @param {string} cor - Cor em formato hexadecimal, RGB ou variável CSS
-         * @returns {string} - Cor escurecida em formato hexadecimal
-         */
-        function escurecerCor30Porcento(cor) {
-            // Se a cor estiver no formato var(--variavel), usar cor padrão
-            if (cor.includes('var(')) {
-                cor = '#6B7280'; // Cor terciária padrão
-            }
-            
-            // Remover espaços e # se existir
-            cor = cor.replace(/\s/g, '').replace('#', '');
-            
-            // Se a cor estiver em formato RGB, converter para hex
-            if (cor.includes('rgb')) {
-                const rgbMatch = cor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
-                if (rgbMatch) {
-                    const r = parseInt(rgbMatch[1]);
-                    const g = parseInt(rgbMatch[2]);
-                    const b = parseInt(rgbMatch[3]);
-                    cor = r.toString(16).padStart(2, '0') + 
-                          g.toString(16).padStart(2, '0') + 
-                          b.toString(16).padStart(2, '0');
-                }
-            }
-            
-            // Garantir que temos uma cor hex válida
-            if (cor.length !== 6) {
-                cor = '6B7280'; // Fallback para cor terciária
-            }
-            
-            // Converter para RGB
-            let r = parseInt(cor.substring(0, 2), 16);
-            let g = parseInt(cor.substring(2, 4), 16);
-            let b = parseInt(cor.substring(4, 6), 16);
-            
-            // Escurecer cada componente em 30%
-            r = Math.floor(r * 0.7); // 30% mais escuro = multiplicar por 0.7
-            g = Math.floor(g * 0.7);
-            b = Math.floor(b * 0.7);
-            
-            // Garantir que os valores estão no intervalo válido
-            r = Math.max(0, Math.min(255, r));
-            g = Math.max(0, Math.min(255, g));
-            b = Math.max(0, Math.min(255, b));
-            
-            // Converter de volta para hexadecimal
-            return '#' + 
-                   r.toString(16).padStart(2, '0') + 
-                   g.toString(16).padStart(2, '0') + 
-                   b.toString(16).padStart(2, '0');
-        }
+
         
         // Format currency value for display
         function formatCurrency(value) {
@@ -7978,7 +7959,17 @@ SOFTWARE. */
             return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase().trim();
         }
 
+        function updateCategoryStripEdges() {
+            const strip = document.getElementById('category-strip');
+            strip.classList.toggle('more-before', strip.scrollLeft > 1);
+            strip.classList.toggle('more-after', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
+        }
+
         function setupSearch() {
+            const strip = document.getElementById('category-strip');
+            strip.addEventListener('scroll', updateCategoryStripEdges, {passive: true});
+            new ResizeObserver(updateCategoryStripEdges).observe(strip);
+            document.fonts.ready.then(updateCategoryStripEdges);
             const picker = document.getElementById('category-picker');
             document.addEventListener('click', event => {
                 if (picker.open && !picker.contains(event.target)) picker.open = false;
@@ -8025,6 +8016,7 @@ SOFTWARE. */
             }
             document.querySelector('.category-tools').hidden = !first;
             if (first) updateActiveCategory(first.id);
+            updateCategoryStripEdges();
         }
 
         function clearSearch(focus = true) {
