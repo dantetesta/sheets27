@@ -24,22 +24,22 @@
 //---LINKS DE DEMONSTRAÇÃO ABAIXO: TROQUE PELO SEUS LINKS
 
 // URL of the spreadsheet with menu items (tab: Items)
-const MENU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=1132427241&single=true&output=csv';
+const MENU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=1132427241&single=true&output=csv';
 
 // URL of the spreadsheet with menu categories (tab: Categories)
-const CATEGORIES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=271394769&single=true&output=csv';
+const CATEGORIES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=271394769&single=true&output=csv';
 
 // URL of the spreadsheet with general settings (tab: Config)
-const CONFIG_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=0&single=true&output=csv';
+const CONFIG_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=0&single=true&output=csv';
 
 // URL of the spreadsheet with operating hours (tab: Hours)
-const HOURS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=1842804489&single=true&output=csv';
+const HOURS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=1842804489&single=true&output=csv';
 
 // URL of the spreadsheet with neighborhoods and delivery fees (tab: Bairros) **OPCIONAL**
-const NEIGHBORHOODS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=1634629476&single=true&output=csv';
+const NEIGHBORHOODS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=1634629476&single=true&output=csv';
 
 // URL da planilha de cupons de desconto  **OPCIONAL**
-const COUPONS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7KLD0Kb3-M610Ug9tHPnbkN2ZQCWPWJy5RU4B1HBxIEqSKnqAxL6pTcF_byx_29qS9lQVSl7k/pub?gid=1144201431&single=true&output=csv';
+const COUPONS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqCNa_sr3xKdNngIFpdD6GDhzWNsHAR05_iLRXqROTlBMNs9YHPcWxoOT5PMjcx7W1ieq8xaqUqEKX/pub?gid=1144201431&single=true&output=csv';
 
 
 
@@ -80,10 +80,12 @@ const COUPONS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzFGg7
 const TIMEZONE = 'America/Sao_Paulo';
 
 // ====================================================================
-// FOTO DE CAPA DO CABEÇALHO
+// CAPA PADRÃO DO CABEÇALHO (COMPATIBILIDADE)
 // ====================================================================
-// Use um arquivo na mesma pasta do HTML ou uma URL pública direta.
-// Para usar apenas a cor da loja, deixe o valor vazio.
+// A capa é controlada por identidade_visual / banner_url na aba Config.
+// Este valor só prevalece se a chave banner_url não existir na planilha.
+// banner_url vazio usa apenas a cor da loja. Aceita arquivo local ou URL pública,
+// inclusive links de compartilhamento do GitHub, Drive e Dropbox.
 const HEADER_IMAGE_URL = 'capa-cafe-varanda.webp';
 
 // Miniaturas da demonstração. Um novo ID na planilha continua usando o provedor configurado.

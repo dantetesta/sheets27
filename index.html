@@ -37,6 +37,26 @@
         }
 
         const coverRefresh = new URLSearchParams(location.search).get('_cardapio');
+        function setMenuCover(value) {
+            const style = document.documentElement.style;
+            style.removeProperty('--menu-cover-art');
+            const raw = String(value || '').trim();
+            if (!raw) return;
+            try {
+                let cover = new URL(raw, document.baseURI);
+                if (!['http:', 'https:'].includes(cover.protocol)) return;
+                // O link de compartilhamento do GitHub abre HTML; a capa precisa do arquivo direto.
+                if (cover.hostname === 'github.com' && /^\/[^/]+\/[^/]+\/blob\/.+/.test(cover.pathname)) {
+                    cover.hostname = 'raw.githubusercontent.com';
+                    cover.pathname = cover.pathname.replace('/blob/', '/');
+                    cover.searchParams.delete('raw');
+                }
+                if (typeof processImageUrl === 'function') cover = new URL(processImageUrl(cover.href, 1920), document.baseURI);
+                if (coverRefresh && cover.origin === location.origin && !cover.search) cover.searchParams.set('v', coverRefresh);
+                style.setProperty('--menu-cover-art', 'url(' + JSON.stringify(cover.href) + ')');
+            } catch { /* Sem URL válida, a capa conserva apenas a cor da loja. */ }
+        }
+
         const firstSheetDownloads = new Map();
         const menuConfigReady = new Promise(resolve => {
             const script = document.createElement('script');
@@ -50,15 +70,7 @@
         // As seis requisições podem começar enquanto o navegador ainda interpreta o HTML.
         menuConfigReady.then(ok => {
             if (!ok) return;
-            if (typeof HEADER_IMAGE_URL === 'string' && HEADER_IMAGE_URL.trim()) {
-                try {
-                    const cover = new URL(HEADER_IMAGE_URL.trim(), document.baseURI);
-                    if (['http:', 'https:'].includes(cover.protocol)) {
-                        if (coverRefresh && cover.origin === location.origin && !cover.search) cover.searchParams.set('v', coverRefresh);
-                        document.documentElement.style.setProperty('--menu-cover-art', 'url(' + JSON.stringify(cover.href) + ')');
-                    }
-                } catch { /* A cor de fundo da loja também funciona como capa. */ }
-            }
+            setMenuCover(typeof HEADER_IMAGE_URL === 'string' ? HEADER_IMAGE_URL : '');
             // A marca pode começar a baixar enquanto o navegador interpreta a vitrine.
             if (typeof PRELOADER_LOGO_URL === 'string' && /^https:\/\/lh3\.googleusercontent\.com\//.test(PRELOADER_LOGO_URL)) {
                 const hint = document.createElement('link');
@@ -2261,6 +2273,11 @@ SOFTWARE. */
         // Function to apply configuration to the page
         function applyConfiguration() {
             try {
+                // A presença da chave na planilha prevalece, inclusive quando vazia para retirar a capa.
+                const brand = appConfig.identidade_visual;
+                setMenuCover(Object.hasOwn(brand, 'banner_url') ? brand.banner_url
+                    : (typeof HEADER_IMAGE_URL === 'string' ? HEADER_IMAGE_URL : ''));
+
                 // Apply header configuration
                 updateHeaderWithConfig();
                 updateFooterWithConfig();
